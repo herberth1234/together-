@@ -11,8 +11,8 @@ History: `PROGRESS.md`. Approved decisions: `DECISIONS.md` (referenced as A1, B4
 
 | Item | State |
 |---|---|
-| `supabase/migrations/0002_join_space_status.sql` | Reviewed (Approve), tested, production preflight passed. Committed `dfaae07` on `feature/space-joining` (not pushed). **Not applied.** |
-| `src/components/spaces-client.tsx` | Join UI built and reviewed (Approve). tsc, lint and build pass. **Not deployed.** Not committed. |
+| `supabase/migrations/0002_join_space_status.sql` | Reviewed (Approve), tested, production preflight passed. Committed `dfaae07` on `feature/space-joining` (pushed 2026-11-22). **Not applied.** |
+| `src/components/spaces-client.tsx` | Join UI built and reviewed (Approve). Committed `d6b64d7`, pushed. **Do not deploy before 0002 is applied.** |
 | Local SQL tests | 37/37 behavior, 7/7 verification blocks, 3/3 rollback; a control run reproduces the bug. Harness: `archive/2026-11-21-space-joining/sqltest/` |
 | Not verified | Real concurrency, PostgREST's HTTP status for anon, the browser UI, a real SQL Editor run |
 
@@ -24,7 +24,7 @@ History: `PROGRESS.md`. Approved decisions: `DECISIONS.md` (referenced as A1, B4
   - Body md5 `2e8c2f17…` matches 0001, so production has no manual edits.
   - PUBLIC, anon and authenticated all have EXECUTE. No dependents, no triggers. Owner `postgres`. PG 17.11. Session role `postgres`. No migration history table.
   - Info: 3 invites (3 live), 4 uses consumed; 4 Spaces / 7 members / **3 shared Spaces**, so the latent grocery gaps already apply to real shared Spaces (PO approved proceeding).
-- **Git:** branch `feature/space-joining`, with **only** `supabase/migrations/0002_join_space_status.sql` staged. The staged blob sha256 `c1c699e1…` is identical to the reviewed file, and all tests were re-run on it (37/37, 7/7, 3/3, postflight 18/0). **Committed** as `dfaae07` (local only, not pushed). **Waiting for the PO's separate explicit approval to apply 0002 to production.**
+- **Git:** branch `feature/space-joining`, with **only** `supabase/migrations/0002_join_space_status.sql` staged. The staged blob sha256 `c1c699e1…` is identical to the reviewed file, and all tests were re-run on it (37/37, 7/7, 3/3, postflight 18/0). **Committed** as `dfaae07` and pushed with the rest of the work on `feature/space-joining` (2026-11-22). **Waiting for the PO's separate explicit approval to apply 0002 to production.**
 
 **Acceptance criteria** (from README and A1–A4):
 - R1 A signed-in user can submit an invite code on `/spaces`.
