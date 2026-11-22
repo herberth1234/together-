@@ -1,0 +1,9 @@
+{
+  "name": "together-0002-sqltest",
+  "private": true,
+  "description": "Throwaway local verification of migration 0002 against the production public-schema dump (PGlite, Postgres 17). Not part of the app.",
+  "type": "module",
+  "dependencies": {
+    "@electric-sql/pglite": "0.5.15"
+  }
+}
