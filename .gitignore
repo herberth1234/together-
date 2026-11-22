@@ -3,5 +3,18 @@ node_modules
 out
 .env
 .env.local
+.env.*.local
 .vercel
 .DS_Store
+
+# Supabase local CLI state
+supabase/.temp/
+
+# TypeScript generated cache
+*.tsbuildinfo
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# Local database schema snapshots
+supabaseremote_public_schema.sql

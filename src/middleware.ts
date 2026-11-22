@@ -7,13 +7,19 @@ export async function middleware(request: NextRequest) {
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) return response;
 
+  // @supabase/ssr only passes the no-cache headers on the first setAll call,
+  // so keep them here and re-apply them after every response rebuild.
+  const cacheHeaders: Record<string, string> = {};
+
   const supabase = createServerClient(url, key, {
     cookies: {
       getAll: () => request.cookies.getAll(),
-      setAll(cookiesToSet) {
+      setAll(cookiesToSet, headers) {
+        Object.assign(cacheHeaders, headers);
         cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
         response = NextResponse.next({ request });
         cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+        Object.entries(cacheHeaders).forEach(([name, value]) => response.headers.set(name, value));
       }
     }
   });

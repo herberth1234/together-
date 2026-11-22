@@ -50,7 +50,7 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
         </form>
         <p className="mt-6 text-center text-sm text-[#748176]">{isSignup ? "Already have an account?" : "New to Together?"} <Link className="font-semibold text-[#39875a] hover:underline" href={isSignup ? "/login" : "/signup"}>{isSignup ? "Sign in" : "Create an account"}</Link></p>
       </div>
-      <p className="mt-5 text-center text-xs text-[#89958b]">Your group's information is private to its members.</p>
+      <p className="mt-5 text-center text-xs text-[#89958b]">Your group&apos;s information is private to its members.</p>
     </div>
   </main>;
 }
