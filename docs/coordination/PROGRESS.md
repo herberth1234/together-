@@ -123,3 +123,10 @@ Current state and open work: `STATE.md`. Decisions: `DECISIONS.md`. Evidence: `a
 - Technical sections and frontmatter (`name`, `tools`, `model`) are unchanged. `CLAUDE.md`: two sentences updated to drop the legacy-name note.
 - Remaining: tool lists still allow wider writes than the text (P9).
 - Not staged or committed.
+
+## 2026-11-22 · Space joining complete in production
+- **The PO applied 0002 and 0003** in the SQL Editor. The b1 verification passed; the anonymous probe returns `401 / 42501`.
+- **Browser tests (PO):** new-member join; already-member recognition; repeated "Invite people" clicks return the same code.
+- **0003 (invite reuse):** `create_space_invite` keeps its signature and grants. A per-Space `pg_advisory_xact_lock` serializes calls; it returns the newest usable invite (not revoked, not expired, uses < max_uses) and inserts only when none exists.
+- **Invite UI:** a per-Space busy state plus an in-flight guard; the code and its expiry shown on the card; signed-out users sent to `/login`.
+- **Local tests:** 32/32 for 0003 (repeats, expiry/revocation/exhaustion, defaults, authorization, join with a reused code, re-run, rollback) plus its verification blocks 3/3. Real parallel requests were not testable locally.

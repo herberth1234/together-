@@ -51,3 +51,8 @@ PHASE=post Q=./postflight.sql node preflight-check.mjs <dump> <0001> <0002>   # 
 (With Windows `node.exe` from WSL, also set `WSLENV=PHASE:Q`.) The body checksums are CR-insensitive:
 0001 body `2e8c2f17d29eb35b665bf90d139099e1`, 0002 body `5cd8951cd32e5d81fca6446732ca409b`.
 - `readonly-check.mjs`: runs `../preflight.sql` and the save-definition query inside a READ ONLY transaction (and proves the guard rejects writes), checks 25 unique rows and 0 CHECK, and checks that the saved definition recreates the identical body. **8/8 passed** on 2026-11-21. Copy `../preflight.sql` next to it first.
+
+## Migration 0003 (invite reuse), added 2026-11-22
+- `test-0003.mjs <dump> <0001> <0002> <0003>`: 32 checks on the production dump with 0002 then 0003 applied. Covers repeated calls returning the same code; expired, revoked and exhausted invites producing a new code; defaults kept; authorization; joining with a reused code; latest-expiry choice; separate codes per Space; re-run; rollback; object counts. **32/32 passed.**
+- `verify-blocks-0003.mjs <dump> <0001> <0002> <0003>`: runs the commented verification DO blocks from 0003 verbatim. **3/3 passed.**
+- Not covered: real parallel requests (single connection); the per-Space advisory lock was reviewed by reasoning.

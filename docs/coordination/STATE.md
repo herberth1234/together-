@@ -7,62 +7,26 @@ History: `PROGRESS.md`. Approved decisions: `DECISIONS.md` (referenced as A1, B4
 
 ## 1. Active feature: Space joining with an invite code
 
-**Status: implemented and reviewed locally. Migration 0002 is NOT applied to production. Waiting for the PO's approval to apply it by hand (B5).**
+**Status: complete in production; branch `feature/space-joining` awaiting PO review before merge to `main`.**
 
 | Item | State |
 |---|---|
-| `supabase/migrations/0002_join_space_status.sql` | Reviewed (Approve), tested, production preflight passed. Committed `dfaae07` on `feature/space-joining` (pushed 2026-11-22). **Not applied.** |
-| `src/components/spaces-client.tsx` | Join UI built and reviewed (Approve). Committed `d6b64d7`, pushed. **Do not deploy before 0002 is applied.** |
-| Local SQL tests | 37/37 behavior, 7/7 verification blocks, 3/3 rollback; a control run reproduces the bug. Harness: `archive/2026-11-21-space-joining/sqltest/` |
-| Not verified | Real concurrency, PostgREST's HTTP status for anon, the browser UI, a real SQL Editor run |
+| `0002_join_space_status.sql` | **Applied and verified in production** (PO, 2026-11-22). Anonymous calls are refused (`401 / 42501`). |
+| `0003_reuse_space_invite.sql` | **Applied in production** (PO, 2026-11-22). The b1 verification passed. |
+| Join UI (`spaces-client.tsx`) | Joined / already-member notices, refresh and highlight work in the browser (PO test). |
+| Invite reuse (`spaces-client.tsx`) | Repeated "Invite people" clicks return the same code in the browser (PO test). Busy state; code shown on the card. |
+| Local tests | 0002: 37/37, 7/7, 3/3. 0003: 32/32 plus the verification blocks 3/3. Harness: `archive/2026-11-21-space-joining/sqltest/`. |
+| Not verified | Real concurrent requests (lock design reviewed only); the PO's 0002 postflight output was not shared. |
 
-**Issue added to scope (2026-11-21, PO browser test):** a join succeeds in Supabase, but the UI shows "We couldn't confirm the result…".
-- **Root cause (reproduced):** production still runs the **old** `join_space_with_code`, which returns a bare uuid. A read-only anonymous probe returned `P0001 "You must be signed in."`; with 0002 applied it would be refused with a permission error (42501).
-- The UI was deployed and tested before 0002, against the deployment order. The new-contract shape guard correctly rejects the bare uuid and shows the M2 fallback message.
-- Side effect: under the old function, every test join, including re-joins by existing members, consumed an invite use (the P3 bug).
-- **Fix chosen (B10):** apply 0002; no frontend compatibility path. **Now:** preflight package ready and reviewed (Approve with fixes, applied). Queries: `archive/2026-11-21-space-joining/preflight.sql` and `postflight.sql`, validated locally (18 OK / 0 CHECK each). **Production preflight run by the PO (2026-11-21): all expected checks OK.**
-  - Body md5 `2e8c2f17…` matches 0001, so production has no manual edits.
-  - PUBLIC, anon and authenticated all have EXECUTE. No dependents, no triggers. Owner `postgres`. PG 17.11. Session role `postgres`. No migration history table.
-  - Info: 3 invites (3 live), 4 uses consumed; 4 Spaces / 7 members / **3 shared Spaces**, so the latent grocery gaps already apply to real shared Spaces (PO approved proceeding).
-- **Git:** branch `feature/space-joining`, with **only** `supabase/migrations/0002_join_space_status.sql` staged. The staged blob sha256 `c1c699e1…` is identical to the reviewed file, and all tests were re-run on it (37/37, 7/7, 3/3, postflight 18/0). **Committed** as `dfaae07` and pushed with the rest of the work on `feature/space-joining` (2026-11-22). **Waiting for the PO's separate explicit approval to apply 0002 to production.**
+**Acceptance criteria** (from README and A1–A4): R1 submit a code on `/spaces` · R2 a non-member with a live code joins as `member`, `uses` +1, the Space is highlighted · R3 an existing member (even with an expired, revoked or exhausted code) gets "already a member", keeps their role, no use consumed · R4 a non-member with a missing or dead code gets one generic error, no writes · R5 case- and whitespace-tolerant · R6 `uses` ≤ `max_uses` · R7 signed-out users go to `/login` · R8 0001 untouched. **Follow-up scope (PO, 2026-11-22):** "Invite people" reuses the Space's usable invitation and creates one only when none is usable, safe under concurrency.
 
-**Acceptance criteria** (from README and A1–A4):
-- R1 A signed-in user can submit an invite code on `/spaces`.
-- R2 A non-member with a live code becomes `member`, `uses` +1, and the Space is highlighted.
-- R3 An existing member (even with an expired, revoked or exhausted code) gets "already a member", keeps their role, and no use is consumed (A1, A2).
-- R4 A non-member with a missing or dead code gets one generic error, with no writes.
-- R5 Input is case- and whitespace-tolerant.
-- R6 `uses` never exceeds `max_uses`.
-- R7 Signed-out users are sent to `/login`.
-- R8 0001 is untouched.
-
-Contract, test checklist and spec: `archive/2026-11-21-space-joining/architect-position.md` §3.3, §4, §7.
-
-**Migration approval boundary (B5, B7, C2):**
-- The coordinator and specialists never apply SQL to production.
-- `supabase db push` and `supabase migration repair` are prohibited.
-- The PO applies 0002 by hand in the SQL Editor after approving it.
-- Deployment order: **apply 0002 before deploying the UI.**
+Spec and contract: `archive/2026-11-21-space-joining/architect-position.md` §3.3, §4.
 
 **Next actions:**
-1. **PO:** approve or reject applying 0002.
-2. **PO, if approved:**
-   - paste the whole file into the SQL Editor;
-   - run the privilege check (expect `false | true`);
-   - run verification blocks (b1) and (b2) one at a time (expect `RESULT: status=already_member role=owner …` and `RESULT: status=joined role=member …`);
-   - report the outputs. The steps are in the 0002 file header and its commented verification section.
-3. **PO:** deploy the UI, then run the manual browser checks (join from a second account, re-enter the code, a made-up code, signed out in another tab).
-4. **Coordinator:** on success, mark the feature complete in `PROGRESS.md` and tick the backlog items.
+1. **PO:** review `feature/space-joining` and merge into `main` when satisfied.
+2. **Coordinator, after the merge:** none required for this feature.
 
-**Production preflight status:**
-- **Done:** the live-schema gate (B3) was satisfied by the 2026-11-21 dump comparison. The production `join_space_with_code` is identical to `0001:113-130`.
-- **Not yet run** (recommended by the alignment audit; not run, not blocking under the PO's approval):
-  - confirm the dump is still current;
-  - existing grocery data counts (Q10);
-  - the number of Spaces with more than one member;
-  - CLI migration history (`to_regclass('supabase_migrations.schema_migrations')`);
-  - the `auth.users` signup trigger.
-- Queries: `archive/2026-11-21-alignment-audit/audit-backend.md` §7 (Q1–Q12).
+**Rules still in force:** never apply SQL to production from a session; no `supabase db push` / `supabase migration repair` (B7). Applied migrations: 0001, 0002, 0003 (applied by hand; no CLI history table).
 
 ## 2. Blockers
 1. **The Supabase MCP isn't authenticated**, so agents can't inspect the live DB. Workaround: the PO runs `supabase db dump` or read-only SQL and shares the output.
@@ -117,9 +81,10 @@ Contract, test checklist and spec: `archive/2026-11-21-space-joining/architect-p
 
 **4. Invitations & joining** ← active
 - [x] Owners/admins create and copy an invite code
-- [ ] Join a Space with an invite code: implemented locally, awaiting the 0002 apply and UI deploy
-- [ ] Re-join by an existing member (even with an expired code): no use consumed, role kept, recognized, `/spaces` with the Space highlighted (A1–A3): implemented locally, awaiting the apply
-- [ ] (suggestion) Hide "Invite people" for plain members; busy state on invite (UX only)
+- [x] Join a Space with an invite code (0002 + UI, live 2026-11-22)
+- [x] Re-join by an existing member (even with an expired code): no use consumed, role kept, recognized, `/spaces` with the Space highlighted (A1–A3)
+- [x] "Invite people" reuses the Space's usable invitation; a new one only when none is usable (0003, live 2026-11-22)
+- [ ] (suggestion) Hide "Invite people" for plain members (UX only; the server already rejects them)
 - [ ] (suggestion, cosmetic) `tabIndex={-1}` on every Space card shows an outline on click (`spaces-client.tsx:155`)
 
 **5. Member management**
