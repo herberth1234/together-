@@ -18,7 +18,7 @@ History: `PROGRESS.md`. Approved decisions: `DECISIONS.md` (referenced as A1, B4
 | What it does | Add an expense, choose the payer, split equally, balances, who owes whom, partial or full payments, history, cancel own mistakes, a name per Space. Both features open from the Space card |
 | Migration | `0004_expenses.sql`. The PO ran it on 2026-12-02 and reported that both checks after it matched. Independent review: approved as written |
 | Tests | Database 279/279, and 282/282 on the November 21 schema copy (`supabase/tests/0004/`). Three-person browser test on a local database: 53/53. Build, tsc and lint pass |
-| Not confirmed | The PO's three-account test on the live app: result not reported yet |
+| Live test | The PO's three-account test on the live app passed (reported 2026-12-02) |
 | Next | Presentation. Use a fresh Space: one with money records can't be deleted |
 
 **PO decisions for Phase 3 (2026-12-02):** USD only · simplified debts · any member can record an expense · only the payer or receiver can record a payment · records are canceled, never deleted · names are chosen per Space and never come from emails · a Space with money records can't be deleted · this is a school demo, so account-deletion cleanup waits for a later 0005.
