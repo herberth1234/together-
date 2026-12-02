@@ -1,6 +1,6 @@
-# Together — MVP foundation
+# Together
 
-A clean, light, mobile-friendly shared household app. This first milestone includes email/password authentication, profiles, Spaces, owner membership, invite-code creation, and database-level access policies.
+A clean, light, mobile-friendly shared household app. People join a shared Space, keep one grocery list, and split expenses.
 
 ## Requirements
 
@@ -25,10 +25,12 @@ npm install
 
 1. Create a project at https://supabase.com/dashboard.
 2. In the project dashboard, open **SQL Editor**.
-3. Open `supabase/migrations/0001_foundation.sql` from this project.
-4. Paste the complete SQL into the SQL Editor and run it.
+3. Open the files in `supabase/migrations/` in number order, from `0001` to `0004`.
+4. Paste each complete file into the SQL Editor and run it once.
 5. Open **Project Settings → API** (or API Keys).
 6. Copy the Project URL and the publishable/anon client key.
+
+**Grocery lists need more setup:** their tables exist in the current Supabase project, but no migration creates them yet. Grocery lists won't work in a brand-new project.
 
 Create a file named `.env.local` in the project root (same folder as `package.json`):
 
@@ -66,16 +68,25 @@ Working once Supabase is configured:
 - Authenticated Spaces page
 - Create a Space (name and description)
 - Owner membership
-- Create an invite code and copy it to the clipboard
+- Create an invite code, or reuse the Space's active one, and copy it to the clipboard
+- Join a Space with an invite code
+- One shared grocery list per Space: add, edit, check off and delete items, with a bought history
+- Grocery changes shared through Supabase Realtime, with a check every 3 seconds as backup
+- Expenses in US dollars: choose who paid and split equally between chosen members
+- Balances, who owes whom, and partial or full payments recorded by hand
+- Expense and payment history, with a way to cancel your own mistakes
+- A name that each person chooses for each Space's expenses
 - RLS policies restricting Space data to members
 
+Expenses only track balances. The app does not move money.
+
 Not implemented yet:
-- Joining with an invite code (next build step)
+- Invite links
 - Member removal, role management, Space deletion UI
-- Shared shopping lists and realtime sync
-- Expense splitting and settlement
-- AI photo/recipe workflow
-- Push notifications, recurring bills, native mobile builds
+- Multiple or recurring grocery lists, and turning a grocery item into an expense
+- Uneven splits, receipts and other currencies
+- AI photo/recipe workflow and pantry
+- Push notifications, recurring bills, budgets, native mobile apps
 
 ## Security notes
 
@@ -85,15 +96,16 @@ Not implemented yet:
 - Space creation and owner membership happen in one database transaction.
 - Invitation codes are random, expire after seven days, have a use limit, and can only be created by Space admins.
 - Do not treat an invite code as a secret after it has been shared. Add rate limiting and abuse monitoring before public launch.
-- Before production, add automated tests for RLS, invite expiry, membership changes, and admin/owner role boundaries; configure backups and email delivery.
+- Expense records are canceled, never edited or deleted, and a Space that has them can't be deleted.
+- `supabase/tests/0004` tests the expense database rules. Before production, add automated tests for the rest, and configure backups and email delivery.
 
 ## Troubleshooting
 
 - **Supabase is not configured:** check `.env.local` spelling and restart `npm run dev`.
 - **Invalid login credentials:** confirm the account exists and email confirmation requirements are satisfied.
-- **Create Space permission error:** confirm the SQL migration ran successfully and the signed-in user is authenticated.
+- **Create Space permission error:** confirm the SQL migrations ran successfully and the signed-in user is authenticated.
 - **Invite code copy fails:** clipboard access requires localhost or HTTPS and browser permission.
 
 ## Next milestone
 
-Add the invite-join screen and secure member administration, then build shared shopping lists with Supabase Realtime.
+A simplified photo-to-recipe AI workflow for the presentation.

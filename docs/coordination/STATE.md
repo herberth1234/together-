@@ -29,7 +29,7 @@ History: `PROGRESS.md`. Approved decisions: `DECISIONS.md` (referenced as A1, B4
 
 ## 2. Blockers
 1. **The Supabase MCP isn't authenticated**, so agents can't inspect the live DB. Workaround: the PO runs `supabase db dump` or read-only SQL and shares the output.
-2. **Permissions are enforced only by prompts.** `settings.local.json` has no deny rules, and frontend-engineer has unrestricted Bash. Mitigation: D1 (git check after every run). Fix: P9.
+2. **Permissions are enforced only by prompts.** `settings.local.json` has no deny rules, and frontend-engineer has unrestricted Bash. Mitigation: D1 (git check after every run). P9 was stopped (C6).
 3. Agent tool lists are broader than their instructions. Accepted for the MVP (C6: P9 stopped); the mitigation is D1, a git check after every run.
 
 ## 3. Open decisions (PO)
