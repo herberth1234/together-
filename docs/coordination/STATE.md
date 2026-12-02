@@ -1,32 +1,31 @@
 # STATE
 
-What is true **now**. The coordinator is the only writer. Last updated: **2026-11-21**.
+What is true **now**. The coordinator is the only writer. Last updated: **2026-12-02**.
 History: `PROGRESS.md`. Approved decisions: `DECISIONS.md` (referenced as A1, B4, …). Evidence: `archive/README.md`.
 
 ---
 
-## 1. Active feature: Space joining with an invite code
+## 1. Current status
 
-**Status: complete in production; branch `feature/space-joining` awaiting PO review before merge to `main`.**
+**Space joining: complete, live in production, merged to `main`** (`d8fda33`). Migrations 0002 and 0003 are applied.
+
+**Grocery list: complete, merged to `main`** (`779eea4`, commit `a7aa83f`). The PO approved it, "overriding A6 only for this limited implementation". It uses the existing production grocery tables, unchanged. The PO's two-account browser test passed. Accepted for now: re-checking an item adds another history row.
+
+**Expense splitting (Phase 3): complete, merged to `main`** (`d4cf095`, commit `2459386`). Migration 0004 is applied in production.
 
 | Item | State |
 |---|---|
-| `0002_join_space_status.sql` | **Applied and verified in production** (PO, 2026-11-22). Anonymous calls are refused (`401 / 42501`). |
-| `0003_reuse_space_invite.sql` | **Applied in production** (PO, 2026-11-22). The b1 verification passed. |
-| Join UI (`spaces-client.tsx`) | Joined / already-member notices, refresh and highlight work in the browser (PO test). |
-| Invite reuse (`spaces-client.tsx`) | Repeated "Invite people" clicks return the same code in the browser (PO test). Busy state; code shown on the card. |
-| Local tests | 0002: 37/37, 7/7, 3/3. 0003: 32/32 plus the verification blocks 3/3. Harness: `archive/2026-11-21-space-joining/sqltest/`. |
-| Not verified | Real concurrent requests (lock design reviewed only); the PO's 0002 postflight output was not shared. |
+| What it does | Add an expense, choose the payer, split equally, balances, who owes whom, partial or full payments, history, cancel own mistakes, a name per Space. Both features open from the Space card |
+| Migration | `0004_expenses.sql`. The PO ran it on 2026-12-02 and reported that both checks after it matched. Independent review: approved as written |
+| Tests | Database 279/279, and 282/282 on the November 21 schema copy (`supabase/tests/0004/`). Three-person browser test on a local database: 53/53. Build, tsc and lint pass |
+| Not confirmed | The PO's three-account test on the live app: result not reported yet |
+| Next | Presentation. Use a fresh Space: one with money records can't be deleted |
 
-**Acceptance criteria** (from README and A1–A4): R1 submit a code on `/spaces` · R2 a non-member with a live code joins as `member`, `uses` +1, the Space is highlighted · R3 an existing member (even with an expired, revoked or exhausted code) gets "already a member", keeps their role, no use consumed · R4 a non-member with a missing or dead code gets one generic error, no writes · R5 case- and whitespace-tolerant · R6 `uses` ≤ `max_uses` · R7 signed-out users go to `/login` · R8 0001 untouched. **Follow-up scope (PO, 2026-11-22):** "Invite people" reuses the Space's usable invitation and creates one only when none is usable, safe under concurrency.
+**PO decisions for Phase 3 (2026-12-02):** USD only · simplified debts · any member can record an expense · only the payer or receiver can record a payment · records are canceled, never deleted · names are chosen per Space and never come from emails · a Space with money records can't be deleted · this is a school demo, so account-deletion cleanup waits for a later 0005.
 
-Spec and contract: `archive/2026-11-21-space-joining/architect-position.md` §3.3, §4.
+**Known limits:** older links (`spaces.created_by` and four grocery columns) stop most active users from deleting their accounts. With money records, a Space's creator also can't delete the Space first. If no owner is left, some records can't be canceled.
 
-**Next actions:**
-1. **PO:** review `feature/space-joining` and merge into `main` when satisfied.
-2. **Coordinator, after the merge:** none required for this feature.
-
-**Rules still in force:** never apply SQL to production from a session; no `supabase db push` / `supabase migration repair` (B7). Applied migrations: 0001, 0002, 0003 (applied by hand; no CLI history table).
+**Rules still in force:** never apply SQL to production from a session; no `supabase db push` / `supabase migration repair` (B7). Applied migrations: 0001, 0002, 0003, 0004 (by hand; no CLI history table).
 
 ## 2. Blockers
 1. **The Supabase MCP isn't authenticated**, so agents can't inspect the live DB. Workaround: the PO runs `supabase db dump` or read-only SQL and shares the output.
@@ -36,19 +35,18 @@ Spec and contract: `archive/2026-11-21-space-joining/architect-position.md` §3.
 ## 3. Open decisions (PO)
 | # | Decision | Blocks |
 |---|---|---|
-| — | **Apply 0002 to production** (final SQL, review and tests presented on 2026-11-21) | Completing the join feature |
 | P2 | Authenticate the Supabase MCP (read-only; note the OAuth scope includes `secrets:read`), or keep sharing dumps and query output by hand | Agent visibility of the live DB |
 | P4 | Privilege hardening (`spaces` column grants, revoking anon/PUBLIC defaults): when | Permission remediation |
-| P5 | `created_by` semantics: nullable with `set null`, or ownership transfer. **Also covers the grocery FKs** (`grocery_categories.created_by`, `grocery_lists.created_by`, `grocery_items.added_by`/`purchased_by`) | Account deletion |
+| P5 | `created_by` semantics: nullable with `set null`, or ownership transfer. **Also covers the grocery FKs** (`grocery_categories.created_by`, `grocery_lists.created_by`, `grocery_items.added_by`/`purchased_by`) | Account deletion (planned as 0005) |
 | P6 | Member-management role rules (who can remove or promote whom, ownership transfer) | Member management |
 | P7 | Type generation method (recommended: `npx supabase gen types typescript --linked --schema public` into one committed file) | Typed clients |
 | P11 | Origin and future of the production grocery schema (kept provisionally per A6; origin under investigation) | Grocery work, baseline file |
 | P12 | Capture a grocery baseline migration in the repo (must be a no-op if applied) | Repo can rebuild production |
 
-## 4. Deferred: grocery
-- **Production:** 4 tables, 5 functions, 7 triggers and 13 policies, in no migration. `create_default_grocery_categories` seeds 10 categories on every Space insert. It's kept provisionally (A6): no feature development and no changes to its production objects (A5, A6).
+## 4. Grocery: what remains
+- **Production:** 4 tables, 5 functions, 7 triggers and 13 policies, in no migration. `create_default_grocery_categories` seeds 10 categories on every Space insert. It's kept provisionally (A6). The MVP uses it unchanged; changes to its production objects still need approval.
 - **Pending:** an origin investigation (P11) and a decision on a repo baseline (P12).
-- **Latent risks to resolve before any grocery UI:** forgeable `added_by`/`purchased_by`; moving a list across Spaces gets around the admin-only delete; incomplete purchase history; cross-Space category references; FKs that block user deletion (P5). Detail: `archive/2026-11-21-alignment-audit/alignment-audit.md` §2, §4.
+- **Open risks (accepted for the MVP; fix before launch):** forgeable `added_by`/`purchased_by`; moving a list across Spaces gets around the admin-only delete; incomplete purchase history; cross-Space category references; FKs that block user deletion (P5). Detail: `archive/2026-11-21-alignment-audit/alignment-audit.md` §2, §4.
 
 ## 5. Backlog by module
 `[x]` = implemented and verified by code inspection or local tests. **(suggestion)** = proposed by an agent or the coordinator, not approved by the PO.
@@ -79,7 +77,7 @@ Spec and contract: `archive/2026-11-21-space-joining/architect-position.md` §3.
 - [ ] Space deletion UI (owner only)
 - [ ] Fix the home page Spaces query (`src/app/page.tsx:21-24`: wrong order column, no user filter, result unused)
 
-**4. Invitations & joining** ← active
+**4. Invitations & joining**
 - [x] Owners/admins create and copy an invite code
 - [x] Join a Space with an invite code (0002 + UI, live 2026-11-22)
 - [x] Re-join by an existing member (even with an expired code): no use consumed, role kept, recognized, `/spaces` with the Space highlighted (A1–A3)
@@ -91,12 +89,13 @@ Spec and contract: `archive/2026-11-21-space-joining/architect-position.md` §3.
 - [ ] Member removal · [ ] Role management
 - [ ] (suggestion) Leave Space, transfer ownership, last-owner guard, revoke invite
 
-**6. Shopping lists** (production schema exists, kept provisionally; no development until the PO approves)
-- [ ] (suggestion) Fix the latent grocery policy gaps before any grocery UI
-- [ ] Shared shopping lists · [ ] Realtime sync between members
+**6. Shopping lists**
+- [x] Shared shopping lists · [x] Sync between members (`a7aa83f`)
+- [ ] (suggestion) Fix the grocery policy gaps before launch
 
 **7. Expenses**
-- [ ] Expense splitting · [ ] Settlement
+- [x] Expense splitting · [x] Settlement (0004, `2459386`)
+- [ ] 0005: let people delete accounts without losing history; rule for Spaces with no owner (deferred)
 
 **8. AI recipes**
 - [ ] AI photo/recipe workflow
