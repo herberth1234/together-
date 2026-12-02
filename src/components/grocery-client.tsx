@@ -148,7 +148,10 @@ export default function GroceryClient({ spaceId, spaceName, userId, initial }: {
   return <main className="mx-auto min-h-screen max-w-3xl px-5 py-8 sm:px-8 sm:py-12">
     <Link href="/spaces" className="inline-flex items-center gap-2 text-sm text-[#748176] hover:text-[#39875a]"><ArrowLeft size={15}/> Your Spaces</Link>
     <p className="mt-6 text-sm font-semibold text-[#39875a]">{spaceName}</p>
-    <h1 className="mt-1 text-4xl font-bold tracking-tight">Grocery list</h1>
+    <div className="mt-1 flex flex-wrap items-end justify-between gap-3">
+      <h1 className="text-4xl font-bold tracking-tight">Grocery list</h1>
+      <Link href={`/spaces/${spaceId}/expenses`} className="rounded-full bg-[#e9f4eb] px-4 py-2 text-sm font-semibold text-[#2f744c] hover:bg-[#dcefe0]">Expenses</Link>
+    </div>
     {data?.list && <p className="mt-2 text-[#748176]">{left} to buy · shared with everyone in this Space</p>}
 
     {error && <p role="alert" className="mt-5 rounded-xl bg-[#fff0e8] px-4 py-3 text-sm text-[#99502e]">{error}</p>}
