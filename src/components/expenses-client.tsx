@@ -11,9 +11,9 @@ import { formatCents, parseCents, previewShares, simplifyDebts, type Debt } from
 const POLL_MS = 3000;
 const LOAD_ERROR = "Couldn't update. Trying again…";
 const SAVE_ERROR = "That wasn't saved. Please try again.";
-const inputClass = "mt-1.5 w-full rounded-xl border border-[#dfe6dd] bg-[#fcfdfb] px-4 py-3 font-normal outline-none focus:border-[#63a879] focus:ring-4 focus:ring-[#e6f3e9]";
-const primaryClass = "inline-flex items-center gap-2 rounded-full bg-[#39875a] px-5 py-2.5 font-semibold text-white hover:bg-[#2f744c] disabled:opacity-60";
-const secondaryClass = "rounded-full border border-[#dfe6dd] px-5 py-2.5 font-semibold disabled:opacity-60";
+const inputClass = "mt-1.5 w-full rounded-xl border border-line-strong bg-field px-4 py-3 font-normal outline-none focus:border-focus focus:ring-4 focus:ring-halo";
+const primaryClass = "inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 font-semibold text-white hover:bg-primary-dark disabled:opacity-60";
+const secondaryClass = "rounded-full border border-line-strong px-5 py-2.5 font-semibold disabled:opacity-60";
 
 type Client = ReturnType<typeof createClient>;
 type SaveResult = { error: { code?: string; message: string } | null };
@@ -147,46 +147,46 @@ export default function ExpensesClient({ spaceId, spaceName, userId, initial }: 
   }
 
   return <main className="mx-auto min-h-screen max-w-3xl px-5 py-8 sm:px-8 sm:py-12">
-    <Link href="/spaces" className="inline-flex items-center gap-2 text-sm text-[#748176] hover:text-[#39875a]"><ArrowLeft size={15}/> Your Spaces</Link>
-    <p className="mt-6 text-sm font-semibold text-[#39875a]">{spaceName}</p>
+    <Link href="/spaces" className="inline-flex items-center gap-2 text-sm text-muted hover:text-primary"><ArrowLeft size={15}/> Your Spaces</Link>
+    <p className="mt-6 text-sm font-semibold text-sky-ink">{spaceName}</p>
     <div className="mt-1 flex flex-wrap items-end justify-between gap-3">
       <h1 className="text-4xl font-bold tracking-tight">Expenses</h1>
-      <Link href={`/spaces/${spaceId}`} className="rounded-full bg-[#e9f4eb] px-4 py-2 text-sm font-semibold text-[#2f744c] hover:bg-[#dcefe0]">Grocery list</Link>
+      <Link href={`/spaces/${spaceId}`} className="rounded-full bg-sage px-4 py-2 text-sm font-semibold text-primary-dark hover:bg-sage-dark">Grocery list</Link>
     </div>
-    <p className="mt-2 text-sm text-[#748176]">This only tracks balances. It does not move money.</p>
+    <p className="mt-2 text-sm text-muted">This only tracks balances. It does not move money.</p>
 
     <div aria-live="polite">
-      {error && <p role="alert" className="mt-5 rounded-xl bg-[#fff0e8] px-4 py-3 text-sm text-[#99502e]">{error}</p>}
-      {notice && <p className="mt-5 rounded-xl border border-[#cfe5d5] bg-[#eef7f0] px-4 py-3 text-sm text-[#2f744c]">{notice}</p>}
-      {loadError && <p className="mt-5 rounded-xl bg-[#fff2dc] px-4 py-3 text-sm text-[#76551e]">{loadError}</p>}
+      {error && <p role="alert" className="mt-5 rounded-xl bg-coral px-4 py-3 text-sm text-coral-ink">{error}</p>}
+      {notice && <p className="mt-5 rounded-xl border border-sage-dark bg-sage px-4 py-3 text-sm text-primary-dark">{notice}</p>}
+      {loadError && <p className="mt-5 rounded-xl bg-honey px-4 py-3 text-sm text-honey-ink">{loadError}</p>}
     </div>
 
-    {!data ? <p className="mt-8 text-[#748176]">Loading…</p> : <>
-      {me && (naming !== null ? <form onSubmit={saveName} className="mt-6 flex flex-wrap items-end gap-3 rounded-2xl border border-[#dfe8dd] bg-white p-5">
+    {!data ? <p className="mt-8 text-muted">Loading…</p> : <>
+      {me && (naming !== null ? <form onSubmit={saveName} className="mt-6 flex flex-wrap items-end gap-3 rounded-2xl border border-line-strong bg-card p-5">
           <label className="min-w-40 flex-1 text-sm font-semibold">Your name in this Space<input autoFocus required maxLength={30} value={naming} onChange={e=>setNaming(e.target.value)} className={inputClass}/></label>
           <button disabled={busy} className={primaryClass}>Save name</button>
           <button type="button" onClick={()=>setNaming(null)} className={secondaryClass}>Cancel</button>
         </form>
-        : <p className="mt-6 flex flex-wrap items-center gap-2 text-sm text-[#748176]">{me.has_chosen_name ? <>Others see you as <strong className="text-[#34483a]">{me.label}</strong></> : <>Others see you as {me.label}. Pick a name so they know who you are.</>}
-          <button type="button" onClick={()=>setNaming(me.has_chosen_name ? me.label : "")} className="inline-flex items-center gap-1 font-semibold text-[#39875a] hover:underline"><Pencil size={14}/> {me.has_chosen_name ? "Change" : "Pick a name"}</button></p>)}
+        : <p className="mt-6 flex flex-wrap items-center gap-2 text-sm text-muted">{me.has_chosen_name ? <>Others see you as <strong className="text-ink">{me.label}</strong></> : <>Others see you as {me.label}. Pick a name so they know who you are.</>}
+          <button type="button" onClick={()=>setNaming(me.has_chosen_name ? me.label : "")} className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"><Pencil size={14}/> {me.has_chosen_name ? "Change" : "Pick a name"}</button></p>)}
 
-      <section className="mt-6 rounded-2xl border border-[#e8ede7] bg-white p-5">
+      <section className="mt-6 rounded-2xl border border-line bg-card p-5">
         <h2 className="text-xl font-bold">Balances</h2>
-        <ul className="mt-3 grid gap-3 sm:grid-cols-3">{shownBalances.map(b => <li key={b.user_id} className={`rounded-2xl p-4 ${b.balance_cents > 0 ? "bg-[#e9f4eb]" : b.balance_cents < 0 ? "bg-[#fff2dc]" : "bg-[#f7f9f5]"}`}>
+        <ul className="mt-3 grid gap-3 sm:grid-cols-3">{shownBalances.map(b => <li key={b.user_id} className={`rounded-2xl p-4 ${b.balance_cents > 0 ? "bg-sage" : b.balance_cents < 0 ? "bg-honey" : "bg-mist"}`}>
           <p className="truncate text-sm font-semibold">{nameOf(b.user_id)}</p>
           <p className="mt-1 text-2xl font-bold">{formatCents(Math.abs(b.balance_cents))}</p>
-          <p className="text-xs text-[#748176]">{b.balance_cents > 0 ? `${b.user_id === userId ? "you are" : "is"} owed` : b.balance_cents < 0 ? `${b.user_id === userId ? "you owe" : "owes"}` : "settled"}</p>
+          <p className="text-xs text-muted">{b.balance_cents > 0 ? `${b.user_id === userId ? "you are" : "is"} owed` : b.balance_cents < 0 ? `${b.user_id === userId ? "you owe" : "owes"}` : "settled"}</p>
         </li>)}</ul>
 
         <h3 className="mt-6 font-semibold">Who owes whom</h3>
-        {debts.length === 0 ? <p className="mt-2 text-sm text-[#748176]">Everyone is settled.</p> :
-          <ul className="mt-2 divide-y divide-[#edf0eb]">{debts.map(debt => {
+        {debts.length === 0 ? <p className="mt-2 text-sm text-muted">Everyone is settled.</p> :
+          <ul className="mt-2 divide-y divide-line">{debts.map(debt => {
             const open = paying?.debt.from === debt.from && paying.debt.to === debt.to;
             const mine = debt.from === userId || debt.to === userId;
             return <li key={debt.from + debt.to} className="py-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="flex flex-wrap items-center gap-2"><span className="font-semibold">{nameOf(debt.from)}</span> {debt.from === userId ? "owe" : "owes"} <span className="font-semibold">{inSentence(debt.to)}</span> <ArrowRight size={14} className="text-[#748176]" aria-hidden="true"/> <span className="font-bold">{formatCents(debt.cents)}</span></p>
-                {mine && !open && <button type="button" disabled={busy} onClick={()=>{ setError(""); setPaying({ debt, amount: (debt.cents / 100).toFixed(2) }); }} className="rounded-full bg-[#e9f4eb] px-4 py-2 text-sm font-semibold text-[#2f744c] hover:bg-[#dcefe0] disabled:opacity-60">Record payment</button>}
+                <p className="flex flex-wrap items-center gap-2"><span className="font-semibold">{nameOf(debt.from)}</span> {debt.from === userId ? "owe" : "owes"} <span className="font-semibold">{inSentence(debt.to)}</span> <ArrowRight size={14} className="text-muted" aria-hidden="true"/> <span className="font-bold">{formatCents(debt.cents)}</span></p>
+                {mine && !open && <button type="button" disabled={busy} onClick={()=>{ setError(""); setPaying({ debt, amount: (debt.cents / 100).toFixed(2) }); }} className="rounded-full bg-sage px-4 py-2 text-sm font-semibold text-primary-dark hover:bg-sage-dark disabled:opacity-60">Record payment</button>}
               </div>
               {open && <form onSubmit={payDebt} className="mt-3 flex flex-wrap items-end gap-3">
                 <label className="min-w-32 flex-1 text-sm font-semibold">Amount paid (up to {formatCents(debt.cents)})<input autoFocus required inputMode="decimal" value={paying.amount} onChange={e=>setPaying({ debt, amount: e.target.value })} className={inputClass}/></label>
@@ -197,19 +197,19 @@ export default function ExpensesClient({ spaceId, spaceName, userId, initial }: 
           })}</ul>}
       </section>
 
-      <section className="mt-6 rounded-2xl border border-[#dfe8dd] bg-white p-5 shadow-sm">
+      <section className="mt-6 rounded-2xl border border-line-strong bg-card p-5 shadow-sm">
         <h2 className="text-xl font-bold">Add an expense</h2>
-        {members.length < 2 ? <p className="mt-2 text-sm text-[#748176]">Invite someone to this Space first, so there is someone to split with.</p> :
+        {members.length < 2 ? <p className="mt-2 text-sm text-muted">Invite someone to this Space first, so there is someone to split with.</p> :
         <form onSubmit={addExpense} className="mt-4 grid gap-4 sm:grid-cols-2">
           <label className="text-sm font-semibold">What was it?<input required maxLength={120} value={description} onChange={e=>setDescription(e.target.value)} placeholder="e.g. Dinner" className={inputClass}/></label>
           <label className="text-sm font-semibold">Amount (USD)<input required inputMode="decimal" value={amount} onChange={e=>setAmount(e.target.value)} placeholder="30.00" className={inputClass}/></label>
           <label className="text-sm font-semibold sm:col-span-2">Who paid?<select value={payerId} onChange={e=>setPayer(e.target.value)} className={inputClass}>{members.map(member=><option key={member.user_id} value={member.user_id}>{nameOf(member.user_id)}</option>)}</select></label>
           <fieldset className="sm:col-span-2">
             <legend className="text-sm font-semibold">Split equally between</legend>
-            <div className="mt-2 divide-y divide-[#edf0eb]">{members.map(member => <label key={member.user_id} className="flex cursor-pointer items-center gap-3 py-2.5">
-              <input type="checkbox" checked={!excluded.includes(member.user_id)} onChange={e=>setExcluded(e.target.checked ? excluded.filter(id => id !== member.user_id) : [...excluded, member.user_id])} className="h-5 w-5 accent-[#39875a]"/>
+            <div className="mt-2 divide-y divide-line">{members.map(member => <label key={member.user_id} className="flex cursor-pointer items-center gap-3 py-2.5">
+              <input type="checkbox" checked={!excluded.includes(member.user_id)} onChange={e=>setExcluded(e.target.checked ? excluded.filter(id => id !== member.user_id) : [...excluded, member.user_id])} className="h-5 w-5 accent-primary"/>
               <span className="flex-1">{nameOf(member.user_id)}</span>
-              <span className="text-sm text-[#748176]">{shares?.has(member.user_id) ? formatCents(shares.get(member.user_id)!) : ""}</span>
+              <span className="text-sm text-muted">{shares?.has(member.user_id) ? formatCents(shares.get(member.user_id)!) : ""}</span>
             </label>)}</div>
           </fieldset>
           <button disabled={busy} className={`${primaryClass} justify-self-start`}><Plus size={17}/> {busy ? "Saving…" : "Add expense"}</button>
@@ -218,20 +218,20 @@ export default function ExpensesClient({ spaceId, spaceName, userId, initial }: 
 
       <section className="mt-8">
         <h2 className="text-xl font-bold">History</h2>
-        {history.length === 0 ? <p className="mt-2 text-sm text-[#748176]">No expenses or payments yet.</p> :
-          <ul className="mt-3 divide-y divide-[#edf0eb] rounded-2xl border border-[#e8ede7] bg-white">{history.map(record => {
+        {history.length === 0 ? <p className="mt-2 text-sm text-muted">No expenses or payments yet.</p> :
+          <ul className="mt-3 divide-y divide-line rounded-2xl border border-line bg-card">{history.map(record => {
             const canceled = record.canceled_at !== null;
             const title = record.kind === "expense" ? `${record.description}, ${formatCents(record.amount_cents)}` : `${nameOf(record.from_user)} paid ${inSentence(record.to_user)} ${formatCents(record.amount_cents)}`;
             // The database enforces this too: later payments must be canceled first.
             const canCancel = !canceled && record.recorded_by === userId && record.seq >= lastPayment;
             return <li key={record.id} className="flex items-start gap-3 p-4">
-              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#e9f4eb] text-[#39875a]">{record.kind === "expense" ? <Receipt size={18}/> : <HandCoins size={18}/>}</span>
+              <span className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${record.kind === "expense" ? "bg-sky text-sky-ink" : "bg-sage text-primary"}`}>{record.kind === "expense" ? <Receipt size={18}/> : <HandCoins size={18}/>}</span>
               <div className="min-w-0 flex-1 break-words">
-                <p className={canceled ? "text-[#89958b] line-through" : "font-semibold"}>{title}</p>
-                {record.kind === "expense" && <p className="text-sm text-[#748176]">Paid by {inSentence(record.paid_by)} · split: {[...record.expense_splits].sort((a, b) => a.user_id < b.user_id ? -1 : 1).map(s => `${inSentence(s.user_id)} ${formatCents(s.share_cents)}`).join(", ")}</p>}
-                <p className="mt-0.5 text-xs text-[#748176]">Recorded by {inSentence(record.recorded_by)} · <time dateTime={record.created_at} suppressHydrationWarning>{new Date(record.created_at).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</time>{canceled && record.canceled_by ? ` · Canceled by ${inSentence(record.canceled_by)}` : ""}</p>
+                <p className={canceled ? "text-faint line-through" : "font-semibold"}>{title}</p>
+                {record.kind === "expense" && <p className="text-sm text-muted">Paid by {inSentence(record.paid_by)} · split: {[...record.expense_splits].sort((a, b) => a.user_id < b.user_id ? -1 : 1).map(s => `${inSentence(s.user_id)} ${formatCents(s.share_cents)}`).join(", ")}</p>}
+                <p className="mt-0.5 text-xs text-muted">Recorded by {inSentence(record.recorded_by)} · <time dateTime={record.created_at} suppressHydrationWarning>{new Date(record.created_at).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</time>{canceled && record.canceled_by ? ` · Canceled by ${inSentence(record.canceled_by)}` : ""}</p>
               </div>
-              {canCancel && <button type="button" disabled={busy} onClick={()=>cancel(record.kind, record.id, title)} className="shrink-0 rounded-full px-3 py-1.5 text-sm font-semibold text-[#99502e] hover:bg-[#fff0e8] disabled:opacity-60">Cancel</button>}
+              {canCancel && <button type="button" disabled={busy} onClick={()=>cancel(record.kind, record.id, title)} className="shrink-0 rounded-full px-3 py-1.5 text-sm font-semibold text-coral-ink hover:bg-coral disabled:opacity-60">Cancel</button>}
             </li>;
           })}</ul>}
       </section>

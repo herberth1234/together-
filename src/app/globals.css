@@ -1,21 +1,41 @@
 @import "tailwindcss";
 
-:root {
-  --ink: #24352b;
-  --muted: #748176;
-  --line: #e8ede7;
-  --paper: #f7f9f5;
-  --green: #39875a;
-  --green-soft: #e4f3e8;
+/* The whole palette. Groceries are green, expenses are blue, recipes are lavender,
+   money owed is honey, errors are coral. */
+@theme {
+  --color-paper: #bfd0c1;
+  --color-card: #eceee2;
+  --color-field: #f4f5ec;
+  --color-mist: #dfe3d6;
+  --color-ink: #26312b;
+  --color-muted: #434e47;
+  --color-faint: #455049;
+  --color-line: #d3d8c9;
+  --color-line-strong: #bcc5b5;
+  --color-primary: #2c5c45;
+  --color-primary-dark: #264f3b;
+  --color-sage: #cbdfcd;
+  --color-sage-dark: #b7d1bb;
+  --color-focus: #6f9d7e;
+  --color-halo: #c9dfce;
+  --color-sky: #c9dae6;
+  --color-sky-dark: #b5cbda;
+  --color-sky-ink: #28495f;
+  --color-lavender: #d9d1e8;
+  --color-lavender-ink: #503d70;
+  --color-honey: #f0dcb2;
+  --color-honey-ink: #5a4116;
+  --color-coral: #f0cfc3;
+  --color-coral-ink: #783622;
 }
 * { box-sizing: border-box; }
 html, body { min-height: 100%; }
 body {
   margin: 0;
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--color-paper);
+  color: var(--color-ink);
   font-family: Arial, Helvetica, sans-serif;
 }
 button, input { font: inherit; }
 button { cursor: pointer; }
-::selection { background: #d7eddd; }
+::selection { background: var(--color-sage-dark); }

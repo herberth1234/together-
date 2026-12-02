@@ -10,7 +10,7 @@ import { fetchGroceries, type GroceryCategory, type GroceryData, type GroceryIte
 const POLL_MS = 3000;
 const LOAD_ERROR = "Couldn't update the list. Trying again…";
 const SAVE_ERROR = "That change wasn't saved. Please try again.";
-const inputClass = "w-full rounded-xl border border-[#dfe6dd] bg-[#fcfdfb] px-4 py-3 outline-none focus:border-[#63a879] focus:ring-4 focus:ring-[#e6f3e9]";
+const inputClass = "w-full rounded-xl border border-line-strong bg-field px-4 py-3 outline-none focus:border-focus focus:ring-4 focus:ring-halo";
 
 type Draft = { name: string; quantity: string; unit: string; categoryId: string; notes: string };
 const emptyDraft: Draft = { name: "", quantity: "1", unit: "", categoryId: "", notes: "" };
@@ -146,50 +146,50 @@ export default function GroceryClient({ spaceId, spaceName, userId, initial }: {
   const left = data?.items.filter(item => !item.is_purchased).length ?? 0;
 
   return <main className="mx-auto min-h-screen max-w-3xl px-5 py-8 sm:px-8 sm:py-12">
-    <Link href="/spaces" className="inline-flex items-center gap-2 text-sm text-[#748176] hover:text-[#39875a]"><ArrowLeft size={15}/> Your Spaces</Link>
-    <p className="mt-6 text-sm font-semibold text-[#39875a]">{spaceName}</p>
+    <Link href="/spaces" className="inline-flex items-center gap-2 text-sm text-muted hover:text-primary"><ArrowLeft size={15}/> Your Spaces</Link>
+    <p className="mt-6 text-sm font-semibold text-primary">{spaceName}</p>
     <div className="mt-1 flex flex-wrap items-end justify-between gap-3">
       <h1 className="text-4xl font-bold tracking-tight">Grocery list</h1>
-      <Link href={`/spaces/${spaceId}/expenses`} className="rounded-full bg-[#e9f4eb] px-4 py-2 text-sm font-semibold text-[#2f744c] hover:bg-[#dcefe0]">Expenses</Link>
+      <Link href={`/spaces/${spaceId}/expenses`} className="rounded-full bg-sky px-4 py-2 text-sm font-semibold text-sky-ink hover:bg-sky-dark">Expenses</Link>
     </div>
-    {data?.list && <p className="mt-2 text-[#748176]">{left} to buy · shared with everyone in this Space</p>}
+    {data?.list && <p className="mt-2 text-muted">{left} to buy · shared with everyone in this Space</p>}
 
-    {error && <p role="alert" className="mt-5 rounded-xl bg-[#fff0e8] px-4 py-3 text-sm text-[#99502e]">{error}</p>}
-    {loadError && <p role="status" className="mt-5 rounded-xl bg-[#fff2dc] px-4 py-3 text-sm text-[#76551e]">{loadError}</p>}
+    {error && <p role="alert" className="mt-5 rounded-xl bg-coral px-4 py-3 text-sm text-coral-ink">{error}</p>}
+    {loadError && <p role="status" className="mt-5 rounded-xl bg-honey px-4 py-3 text-sm text-honey-ink">{loadError}</p>}
 
-    {!data ? <p className="mt-8 text-[#748176]">Loading…</p> : !data.list ?
-      <section className="mt-8 rounded-3xl border border-dashed border-[#cfdccc] bg-white px-6 py-12 text-center">
-        <ShoppingBasket size={30} className="mx-auto text-[#39875a]"/>
+    {!data ? <p className="mt-8 text-muted">Loading…</p> : !data.list ?
+      <section className="mt-8 rounded-3xl border border-dashed border-line-strong bg-card px-6 py-12 text-center">
+        <ShoppingBasket size={30} className="mx-auto text-primary"/>
         <h2 className="mt-4 text-xl font-bold">No list yet</h2>
-        <p className="mt-2 text-sm text-[#748176]">Start one list that everyone in this Space can use.</p>
-        <button type="button" onClick={startList} disabled={busy} className="mt-6 rounded-full bg-[#39875a] px-6 py-3 font-semibold text-white hover:bg-[#2f744c] disabled:opacity-60">{busy ? "Starting…" : "Start list"}</button>
+        <p className="mt-2 text-sm text-muted">Start one list that everyone in this Space can use.</p>
+        <button type="button" onClick={startList} disabled={busy} className="mt-6 rounded-full bg-primary px-6 py-3 font-semibold text-white hover:bg-primary-dark disabled:opacity-60">{busy ? "Starting…" : "Start list"}</button>
       </section> : <>
-      <form onSubmit={addItem} className="mt-7 rounded-2xl border border-[#dfe8dd] bg-white p-5 shadow-sm">
+      <form onSubmit={addItem} className="mt-7 rounded-2xl border border-line-strong bg-card p-5 shadow-sm">
         <DraftFields draft={draft} setDraft={setDraft} categories={data.categories}/>
-        <button disabled={busy} className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#39875a] px-5 py-2.5 font-semibold text-white hover:bg-[#2f744c] disabled:opacity-60"><Plus size={17}/> {busy ? "Saving…" : "Add item"}</button>
+        <button disabled={busy} className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 font-semibold text-white hover:bg-primary-dark disabled:opacity-60"><Plus size={17}/> {busy ? "Saving…" : "Add item"}</button>
       </form>
 
-      {data.items.length === 0 ? <p className="mt-8 text-center text-[#748176]">The list is empty. Add the first item above.</p> :
-        <ul className="mt-6 divide-y divide-[#edf0eb] rounded-2xl border border-[#e8ede7] bg-white">{data.items.map(item => <li key={item.id} className="p-4">
+      {data.items.length === 0 ? <p className="mt-8 text-center text-muted">The list is empty. Add the first item above.</p> :
+        <ul className="mt-6 divide-y divide-line rounded-2xl border border-line bg-card">{data.items.map(item => <li key={item.id} className="p-4">
           {editing?.id === item.id ? <form onSubmit={saveEdit}>
             <DraftFields draft={editing.draft} setDraft={next=>setEditing({ id: item.id, draft: next })} categories={data.categories}/>
-            <div className="mt-4 flex gap-3"><button disabled={busy} className="rounded-full bg-[#39875a] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60">Save</button><button type="button" onClick={()=>setEditing(null)} className="rounded-full border border-[#dfe6dd] px-5 py-2.5 text-sm font-semibold">Cancel</button></div>
+            <div className="mt-4 flex gap-3"><button disabled={busy} className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60">Save</button><button type="button" onClick={()=>setEditing(null)} className="rounded-full border border-line-strong px-5 py-2.5 text-sm font-semibold">Cancel</button></div>
           </form> : <div className="flex items-start gap-3">
-            <button type="button" role="checkbox" aria-checked={item.is_purchased} aria-label={`${item.name} bought`} disabled={busy} onClick={()=>toggle(item)} className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 ${item.is_purchased ? "border-[#39875a] bg-[#39875a] text-white" : "border-[#cbd6c9] hover:border-[#39875a]"}`}>{item.is_purchased && <Check size={16}/>}</button>
+            <button type="button" role="checkbox" aria-checked={item.is_purchased} aria-label={`${item.name} bought`} disabled={busy} onClick={()=>toggle(item)} className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 ${item.is_purchased ? "border-primary bg-primary text-white" : "border-line-strong hover:border-primary"}`}>{item.is_purchased && <Check size={16}/>}</button>
             <div className="min-w-0 flex-1 break-words">
-              <p className={item.is_purchased ? "text-[#89958b] line-through" : "font-semibold"}>{item.name} <span className="font-normal text-[#748176]">{amount(item.quantity, item.unit)}</span></p>
-              {item.notes && <p className="text-sm text-[#748176]">{item.notes}</p>}
-              <p className="mt-0.5 text-xs text-[#748176]">{item.category ? `${item.category} · ` : ""}Added by {who(item.added_by)}{item.is_purchased ? ` · Bought by ${who(item.purchased_by)}` : ""}</p>
+              <p className={item.is_purchased ? "text-faint line-through" : "font-semibold"}>{item.name} <span className="font-normal text-muted">{amount(item.quantity, item.unit)}</span></p>
+              {item.notes && <p className="text-sm text-muted">{item.notes}</p>}
+              <p className="mt-0.5 text-xs text-muted">{item.category ? `${item.category} · ` : ""}Added by {who(item.added_by)}{item.is_purchased ? ` · Bought by ${who(item.purchased_by)}` : ""}</p>
             </div>
-            <button type="button" aria-label={`Edit ${item.name}`} disabled={busy} onClick={()=>startEdit(item)} className="rounded-full p-2 text-[#748176] hover:bg-[#f1f5ef] hover:text-[#39875a]"><Pencil size={17}/></button>
-            <button type="button" aria-label={`Delete ${item.name}`} disabled={busy} onClick={()=>remove(item)} className="rounded-full p-2 text-[#748176] hover:bg-[#fff0e8] hover:text-[#99502e]"><Trash2 size={17}/></button>
+            <button type="button" aria-label={`Edit ${item.name}`} disabled={busy} onClick={()=>startEdit(item)} className="rounded-full p-2 text-muted hover:bg-mist hover:text-primary"><Pencil size={17}/></button>
+            <button type="button" aria-label={`Delete ${item.name}`} disabled={busy} onClick={()=>remove(item)} className="rounded-full p-2 text-muted hover:bg-coral hover:text-coral-ink"><Trash2 size={17}/></button>
           </div>}
         </li>)}</ul>}
     </>}
 
     {data && data.history.length > 0 && <section className="mt-10">
       <h2 className="text-xl font-bold">Bought recently</h2>
-      <ul className="mt-3 space-y-2 text-sm text-[#748176]">{data.history.map(record => <li key={record.id} className="break-words"><span className="font-semibold text-[#34483a]">{record.item_name}</span> {amount(record.quantity, record.unit)} · {who(record.purchased_by)} · <time dateTime={record.purchased_at} suppressHydrationWarning>{new Date(record.purchased_at).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</time></li>)}</ul>
+      <ul className="mt-3 space-y-2 text-sm text-muted">{data.history.map(record => <li key={record.id} className="break-words"><span className="font-semibold text-ink">{record.item_name}</span> {amount(record.quantity, record.unit)} · {who(record.purchased_by)} · <time dateTime={record.purchased_at} suppressHydrationWarning>{new Date(record.purchased_at).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</time></li>)}</ul>
     </section>}
   </main>;
 }

@@ -46,7 +46,7 @@ When these vars are missing, the app degrades instead of crashing: the middlewar
 
 ## Styling
 
-Tailwind v4 is loaded via `@import "tailwindcss"` in `src/app/globals.css`; there is no tailwind config file. Colors are mostly hard-coded hex values in arbitrary classes, e.g. `bg-[#39875a]` (primary green), `text-[#748176]` (muted) and `border-[#e8ede7]` (lines). A few CSS variables in `globals.css` mirror these. Icons come from `lucide-react`. The UI is light-themed, uses rounded cards and pill buttons, and is mobile-first. Path alias: `@/*` → `src/*`.
+Tailwind v4 is loaded via `@import "tailwindcss"` in `src/app/globals.css`; there is no tailwind config file. All colors are named tokens in the `@theme` block of `globals.css`, used as classes such as `bg-paper`, `bg-card`, `text-ink`, `text-muted` and `bg-primary`. Don't hard-code hex values or use `bg-white`. Groceries are green (`sage`), expenses are blue (`sky`), recipes are `lavender`, money owed is `honey`, and errors are `coral`. Icons come from `lucide-react`. The UI is light-themed, uses rounded cards and pill buttons, and is mobile-first. Path alias: `@/*` → `src/*`.
 
 ## Coordination (shared project source of truth)
 
