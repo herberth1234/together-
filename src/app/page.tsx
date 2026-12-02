@@ -58,16 +58,17 @@ export default async function HomePage() {
         </div>
 
         <div className="rounded-[2rem] border border-[#e8ede7] bg-white p-5 shadow-[0_20px_70px_-45px_rgba(42,78,52,.3)] sm:p-7">
+          <p className="mb-5 rounded-xl bg-[#fff2dc] px-4 py-2.5 text-center text-sm font-semibold text-[#76551e]">Example only. This is not your data.</p>
           <div className="flex items-center justify-between">
-            <div><p className="text-sm text-[#748176]">Your shared home</p><h2 className="mt-1 text-xl font-bold">Apartment 4B</h2></div>
+            <div><p className="text-sm text-[#748176]">Example home</p><h2 className="mt-1 text-xl font-bold">Apartment 4B</h2></div>
             <span className="rounded-full bg-[#e7f3e9] px-3 py-1.5 text-xs font-semibold text-[#39875a]">4 members</span>
           </div>
           <div className="mt-6 grid grid-cols-2 gap-3">
-            <div className="rounded-2xl bg-[#e9f4eb] p-4"><Wallet className="text-[#39875a]"/><p className="mt-4 text-xs text-[#66816d]">Your balance</p><p className="mt-1 text-2xl font-bold text-[#285d3b]">$42.50</p><p className="mt-1 text-xs text-[#66816d]">You&apos;re owed</p></div>
-            <div className="rounded-2xl bg-[#fff2dc] p-4"><ShoppingBasket className="text-[#bd872f]"/><p className="mt-4 text-xs text-[#8c744e]">Shopping list</p><p className="mt-1 text-2xl font-bold text-[#76551e]">7 items</p><p className="mt-1 text-xs text-[#8c744e]">3 already bought</p></div>
+            <div className="rounded-2xl bg-[#e9f4eb] p-4"><Wallet className="text-[#39875a]"/><p className="mt-4 text-xs text-[#66816d]">Example balance</p><p className="mt-1 text-2xl font-bold text-[#285d3b]">$42.50</p><p className="mt-1 text-xs text-[#66816d]">You&apos;re owed</p></div>
+            <div className="rounded-2xl bg-[#fff2dc] p-4"><ShoppingBasket className="text-[#bd872f]"/><p className="mt-4 text-xs text-[#8c744e]">Example list</p><p className="mt-1 text-2xl font-bold text-[#76551e]">7 items</p><p className="mt-1 text-xs text-[#8c744e]">3 already bought</p></div>
           </div>
           <div className="mt-4 rounded-2xl border border-[#edf0eb] p-4">
-            <div className="flex items-center justify-between"><h3 className="font-semibold">This week&apos;s list</h3><span className="text-xs text-[#748176]">3 of 5 done</span></div>
+            <div className="flex items-center justify-between"><h3 className="font-semibold">Example items</h3><span className="text-xs text-[#748176]">3 of 5 done</span></div>
             {["Milk · 1 gallon","Eggs · 12 count","Chicken breast · 2 lb","Rice · 5 lb","Paper towels"].map((item, i) => <div key={item} className="flex items-center gap-3 border-b border-[#f0f2ee] py-3 last:border-0"><span className={`flex h-5 w-5 items-center justify-center rounded-full border ${i < 2 ? "border-[#39875a] bg-[#39875a] text-white" : "border-[#d7dfd6]"}`}>{i < 2 ? <Check size={12}/> : null}</span><span className={`text-sm ${i < 2 ? "text-[#9aa49a] line-through" : "text-[#34483a]"}`}>{item}</span></div>)}
           </div>
           <div className="mt-4 flex items-center gap-3 rounded-2xl bg-[#f7f9f5] p-4"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#eee8fa] text-[#8665b8]"><ChefHat size={20}/></span><div><p className="text-sm font-semibold">What&apos;s in the fridge?</p><p className="text-xs text-[#748176]">Find something good to cook.</p></div><ArrowRight size={17} className="ml-auto text-[#748176]"/></div>
